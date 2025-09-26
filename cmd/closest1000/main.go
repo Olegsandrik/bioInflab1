@@ -40,6 +40,11 @@ func main() {
 		fmt.Printf("%d. Вес: %d, Последовательность: %s\n",
 			i+1, closest.Weight, closest.Sequence)
 	}
+	if err := writeProteinsTSV("closest_1000.tsv", closestProteins); err != nil {
+		fmt.Printf("Ошибка записи closest_1000.tsv: %v\n", err)
+	} else {
+		fmt.Printf("Сохранено %d белков в файл closest_1000.tsv\n", len(closestProteins))
+	}
 }
 
 // FindClosestProteins: Возьмем и отсортим по близости веса к исходному протеину, нужна 1000
@@ -139,4 +144,24 @@ func readProteinsFromFile(filename string) ([]Protein, error) {
 	}
 
 	return proteins, nil
+}
+
+func writeProteinsTSV(filename string, proteins []Protein) error {
+	f, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	w := bufio.NewWriter(f)
+	// заголовок
+	if _, err := fmt.Fprintln(w, "weight\tsequence"); err != nil {
+		return err
+	}
+	for _, p := range proteins {
+		if _, err := fmt.Fprintf(w, "%d\t%s\n", p.Weight, p.Sequence); err != nil {
+			return err
+		}
+	}
+	return w.Flush()
 }

@@ -1,7 +1,22 @@
-version: '3'
-
 services:
-  app:
-    image: 'bio-inf-image'
-    ports:
-      - "8080:8080"
+  closest1000:
+    build:
+      context: .
+      dockerfile: cmd/closest1000/Dockerfile
+    image: bioinf/closest1000:latest
+    working_dir: /data
+    volumes:
+      - ./data:/data
+    # запустится, создаст data/closest_1000.tsv и завершится
+    profiles: ["tools"]
+
+  find100:
+    build:
+      context: .
+      dockerfile: cmd/find100/Dockerfile
+    image: bioinf/find100:latest
+    working_dir: /data
+    volumes:
+      - ./data:/data
+    # запустится после того, как в data/ появится closest_1000.tsv
+    profiles: ["tools"]
